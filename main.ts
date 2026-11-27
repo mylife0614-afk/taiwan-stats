@@ -4,12 +4,13 @@
 // dossier.json there with buildDossier from vendor/makefun-frontend.ts.
 // Standard library only; deterministic: files are copied in sorted
 // order and nothing in the output depends on the time or the machine.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
 
-const root = process.cwd();
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? join(root, "out");
+const root = dirname(fileURLToPath(import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
 const appDir = join(root, "app");
 const shotsDir = join(root, "screenshots");
@@ -17,7 +18,6 @@ for (const dir of [appDir, shotsDir]) {
   if (!existsSync(dir)) throw new Error(`missing directory: ${dir}`);
 }
 
-rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 cpSync(appDir, join(outDir, "app"), { recursive: true });
 cpSync(shotsDir, join(outDir, "screenshots"), { recursive: true });
